@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -19,9 +22,9 @@ jobs:
             Write-Host "Decoding project_zip.b64.txt..."
             $b64 = (Get-Content -Raw "project_zip.b64.txt") -replace '\s+', ''
             $bytes = [System.Convert]::FromBase64String($b64)
-            [System.IO.File]::WriteAllBytes("project.zip", $bytes)
+            [System.IO.File]::WriteAllBytes("AndroidDeX-Rust-Windows-Source.zip", $bytes)
             if (Test-Path "_extracted") { Remove-Item -Recurse -Force "_extracted" }
-            Expand-Archive -LiteralPath "project.zip" -DestinationPath "_extracted" -Force
+            Expand-Archive -LiteralPath "AndroidDeX-Rust-Windows-Source.zip" -DestinationPath "_extracted" -Force
             Get-ChildItem "_extracted\AndroidDeX-Rust-Windows" -Force | ForEach-Object {
               if ($_.Name -ne ".github") {
                 Copy-Item -LiteralPath $_.FullName -Destination "." -Recurse -Force
@@ -53,3 +56,17 @@ jobs:
           name: AndroidDeX-Launcher-Windows-x64
           path: target/release/AndroidDeX-Launcher.exe
           retention-days: 30
+
+      - name: Publish Public GitHub Release v1.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: AndroidDeX Launcher v1.0.0 (Windows x64)
+          body: |
+            Standalone native Rust Windows launcher (`AndroidDeX-Launcher.exe`) with 100 features, Studio 4K Lossless preset, and true wide desktop DPI (`sw...dp`) layouts powered by official `scrcpy` & `adb`.
+          draft: false
+          prerelease: false
+          make_latest: true
+          files: |
+            target/release/AndroidDeX-Launcher.exe
+            AndroidDeX-Rust-Windows-Source.zip
