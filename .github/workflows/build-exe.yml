@@ -57,13 +57,13 @@ jobs:
           path: target/release/AndroidDeX-Launcher.exe
           retention-days: 30
 
-      - name: Publish Public GitHub Release v1.0.1
+      - name: Publish Public GitHub Release v1.0.2
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.1
-          name: AndroidDeX Launcher v1.0.1 (Windows x64)
+          tag_name: v1.0.2
+          name: AndroidDeX Launcher v1.0.2 (Windows x64 - DirectX 12)
           body: |
-            v1.0.1 fix: removes silent windows_subsystem hiding, adds panic hook + android-dex-error.log + native error popup dialog + safe viewport startup for Windows.
+            v1.0.2 fix: switches renderer from glow/OpenGL ES to native wgpu (DirectX 12 / Vulkan) — fixes 'extension to create ES context with wgl is not present' on Windows. Includes panic hook, error log, and clean GUI startup.
           draft: false
           prerelease: false
           make_latest: true
