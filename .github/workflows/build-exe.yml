@@ -57,13 +57,13 @@ jobs:
           path: target/release/AndroidDeX-Launcher.exe
           retention-days: 30
 
-      - name: Publish Public GitHub Release v1.0.0
+      - name: Publish Public GitHub Release v1.0.1
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: AndroidDeX Launcher v1.0.0 (Windows x64)
+          tag_name: v1.0.1
+          name: AndroidDeX Launcher v1.0.1 (Windows x64)
           body: |
-            Standalone native Rust Windows launcher (`AndroidDeX-Launcher.exe`) with 100 features, Studio 4K Lossless preset, and true wide desktop DPI (`sw...dp`) layouts powered by official `scrcpy` & `adb`.
+            v1.0.1 fix: removes silent windows_subsystem hiding, adds panic hook + android-dex-error.log + native error popup dialog + safe viewport startup for Windows.
           draft: false
           prerelease: false
           make_latest: true
