@@ -1,0 +1,55 @@
+name: Build AndroidDeX-Launcher.exe (Windows)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Decode & extract project archive if payload present
+        shell: pwsh
+        run: |
+          if (Test-Path "project_zip.b64.txt") {
+            Write-Host "Decoding project_zip.b64.txt..."
+            $b64 = (Get-Content -Raw "project_zip.b64.txt") -replace '\s+', ''
+            $bytes = [System.Convert]::FromBase64String($b64)
+            [System.IO.File]::WriteAllBytes("project.zip", $bytes)
+            if (Test-Path "_extracted") { Remove-Item -Recurse -Force "_extracted" }
+            Expand-Archive -LiteralPath "project.zip" -DestinationPath "_extracted" -Force
+            Get-ChildItem "_extracted\AndroidDeX-Rust-Windows" -Force | ForEach-Object {
+              if ($_.Name -ne ".github") {
+                Copy-Item -LiteralPath $_.FullName -Destination "." -Recurse -Force
+              }
+            }
+            Get-ChildItem -Force
+          }
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release binary
+        run: cargo build --release
+
+      - name: Verify executable exists
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "target\release\AndroidDeX-Launcher.exe")) {
+            throw "Build succeeded but AndroidDeX-Launcher.exe was not found!"
+          }
+          Get-Item "target\release\AndroidDeX-Launcher.exe" | Select-Object Name, Length
+
+      - name: Upload AndroidDeX-Launcher.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AndroidDeX-Launcher-Windows-x64
+          path: target/release/AndroidDeX-Launcher.exe
+          retention-days: 30
